@@ -82,3 +82,18 @@ stderr in deployments where fallback messages matter.
 Local coverage includes Bash 5.2.21 and 5.3.20 on x86_64, plus Bash 5.3.20
 under QEMU user-mode emulation on aarch64. The VM test ran on x86_64.
 The GitHub Actions workflow builds against each runner's own Bash headers.
+
+## Releases
+
+Use Conventional Commits on `master`. Keep the prefix when squash-merging
+(e.g. `feat: add structured fields` or `fix: handle interrupted writes`).
+Release Please proposes a release PR with the changelog, version.txt and
+manifest updates. The initial release is v0.1.0. Merging the release PR
+creates the Git tag and GitHub Release. Build the module locally against
+the target Bash headers.
+
+The workflow uses the repository GITHUB_TOKEN. Keep default workflow
+permissions read-only and enable “Allow GitHub Actions to create and
+approve pull requests” in Settings → Actions → General. The release job
+requests its own write permissions. Before merging a release PR, verify
+its checks, since token-generated events may not trigger CI automatically.
