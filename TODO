@@ -1,7 +1,4 @@
-Final functionality:
-
-$ log_open MYAPP journal-or-kmsg
-$ log_info && log_msg "Test"
-$ log_info "Test"
-$ echo "Test" | log_info -
-$ log_debug "Test"
+Release verification (repeat before tagging)
+- Run nix flake check and nix build .#vmTest --no-link -L.
+- Review make stress counters with active and stalled readers.
+- Confirm the GitHub Actions matrix on native x86_64 and ARM64 runners.
