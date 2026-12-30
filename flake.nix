@@ -8,6 +8,10 @@
       each = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in {
       packages = each (pkgs: {
+        vmTest = import ./vm-test.nix {
+          inherit pkgs;
+          module = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        };
         default = pkgs.stdenv.mkDerivation {
           pname = "bash-journal-log";
           version = "0.1.0-dev";
