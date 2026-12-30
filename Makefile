@@ -1,25 +1,21 @@
-CFLAGS  = -std=gnu99 -fPIC -O0 -ggdb3 -Wall -Wextra -fvisibility=hidden
-CPPFLAGS= -Iinclude -Isd-include -I/usr/include/systemd
-UNAME   = $(shell uname -s)
-PREFIX	= /usr/local
+PREFIX ?= /usr/local
+SHELL_HEADERS ?= /usr/include/bash
+CFLAGS ?= -O2 -g
+headers = -I$(SHELL_HEADERS) -I$(SHELL_HEADERS)/include -I$(SHELL_HEADERS)/builtins
 
-ifeq ($(UNAME), Linux)
-	LDLIBS += -ldl
-endif
-
-.PHONY: clean install
-
+.PHONY: all clean install check
 all: log.so
 
-log.so: log.o
-	$(CC) $(LDFLAGS) $(CFLAGS) -shared -o $@ $^ 
+log-test.so: CPPFLAGS += -DJOURNAL_PATH='"journal.sock"'
+log.so log-test.so: log.c
+	$(CC) $(CPPFLAGS) $(headers) $(CFLAGS) -std=gnu11 -Wall -Wextra -fPIC -fvisibility=hidden -shared $(LDFLAGS) -o $@ $< $(LDLIBS)
 
-clean:
-	rm -f log.so *.o
+
+check: log.so log-test.so
+	MODULE="$(CURDIR)/log-test.so" bash --noprofile --norc test.sh
 
 install: log.so
-	#install .sh $(PREFIX)/bin
-	install log.so $(PREFIX)/lib
+	install -Dm755 log.so "$(DESTDIR)$(PREFIX)/lib/log.so"
 
-bindgen:
-	@(cd include; bindgen --whitelist-function 'reset_internal_getopt|internal_getopt|builtin_usage' --whitelist-type 'builtin' all.h)
+clean:
+	rm -f log.so log-test.so log.o
