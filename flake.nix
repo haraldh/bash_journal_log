@@ -14,7 +14,7 @@
         };
         default = pkgs.stdenv.mkDerivation {
           pname = "bash-journal-log";
-          version = "0.1.0-dev";
+          version = pkgs.lib.removeSuffix "\n" (builtins.readFile ./version.txt);
           src = pkgs.lib.fileset.toSource {
             root = ./.;
             fileset = pkgs.lib.fileset.unions [ ./Makefile ./log.c ./test.sh ./test_journal.py ./stress.py ];
