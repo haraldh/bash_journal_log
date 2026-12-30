@@ -85,7 +85,7 @@ The GitHub Actions workflow builds against each runner's own Bash headers.
 
 ## Releases
 
-Use Conventional Commits on `master`. Keep the prefix when squash-merging
+Use Conventional Commits on `main`. Keep the prefix when squash-merging
 (e.g. `feat: add structured fields` or `fix: handle interrupted writes`).
 Release Please proposes a release PR with the changelog, version.txt and
 manifest updates. The initial release is v0.1.0. Merging the release PR
