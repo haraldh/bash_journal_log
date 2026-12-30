@@ -7,6 +7,22 @@
       systems = [ "x86_64-linux" "aarch64-linux" ];
       each = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in {
+      packages = each (pkgs: {
+        default = pkgs.stdenv.mkDerivation {
+          pname = "bash-journal-log";
+          version = "0.1.0-dev";
+          src = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions [ ./Makefile ./log.c ./test.sh ./test_journal.py ./stress.py ];
+          };
+          checkTarget = "check stress";
+          SHELL_HEADERS = "${pkgs.bashInteractive.dev}/include/bash";
+          nativeBuildInputs = [ pkgs.bashInteractive pkgs.python3 ];
+          doCheck = true;
+          installFlags = [ "PREFIX=$(out)" ];
+        };
+      });
+      checks = nixpkgs.lib.genAttrs systems (system: { inherit (self.packages.${system}) default; });
       devShells = each (pkgs: {
         default = pkgs.mkShell {
           packages = [ pkgs.bashInteractive pkgs.gnumake pkgs.python3 ];
